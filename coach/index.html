@@ -103,6 +103,7 @@ footer{max-width:1040px;margin:0 auto;padding:8px 16px 32px;color:var(--quiet);f
   <button data-t="tailor">✂️ Tailor</button>
   <button data-t="jobs">3 · Job fit</button>
   <button data-t="top10">📦 Top 10 packet</button>
+  <button data-t="match">🎯 Match &amp; apply</button>
   <button data-t="apps">4 · Applications &amp; odds</button>
   <button data-t="practice">5 · Practice</button>
   <button data-t="insights">6 · Learning loop</button>
@@ -246,6 +247,87 @@ footer{max-width:1040px;margin:0 auto;padding:8px 16px 32px;color:var(--quiet);f
       <button class="btn ghost" id="k_dlCsv" type="button">📊 Download tracker (.csv)</button>
     </div>
     <p class="muted" id="k_packMsg">In the printable packet, use your browser's Print and choose Save as PDF. Your contact details come from the Profile tab and never leave this device.</p>
+  </div>
+</section>
+
+<!-- ============ MATCH & APPLY ============ -->
+<section id="s-match">
+  <h2>🎯 Match &amp; apply</h2>
+  <p class="lead">Set your criteria and the job sites you want, and Rose curates the openings that match. Queue the ones you like, and the Power Automate Desktop flow opens each posting, saves a tailored résumé, fills the application form, and stops so <b>you</b> review and click Submit. Nothing is ever submitted for you.</p>
+  <div class="card">
+    <h3>Step 1 · Your criteria <span class="muted">(the same filters as OptimHire's Edit Preferences)</span></h3>
+    <div class="grid2">
+      <div><label>Job roles <span class="hint">(one per line)</span></label><textarea id="ma_roles" style="min-height:90px" placeholder="Contingent Workforce Program Manager&#10;VMS / MSP Program Manager&#10;Technology PMO Lead"></textarea></div>
+      <div><label>Skills to match <span class="hint">(comma separated)</span></label><textarea id="ma_skills" style="min-height:90px" placeholder="Beeline, SAP Fieldglass, vendor management, SOW, Power BI"></textarea></div>
+      <div><label>Job categories <span class="hint">(comma separated)</span></label><input id="ma_categories" placeholder="Project Management, Procurement, HR Technology"></div>
+      <div><label>Industry <span class="hint">(comma separated)</span></label><input id="ma_industry" placeholder="Insurance, Financial Services, Staffing"></div>
+      <div><label>Job type</label><div class="chips" id="ma_types"></div></div>
+      <div><label>Work model</label><div class="chips" id="ma_models"></div></div>
+      <div><label>Experience level</label><select id="ma_level"><option value="">Any level</option><option value="entry">Entry / junior</option><option value="mid">Mid</option><option value="senior">Senior</option><option value="lead">Lead / manager</option><option value="director">Director and above</option></select></div>
+      <div><label>Location <span class="hint">(city or state; blank means anywhere)</span></label><input id="ma_location" placeholder="New York, NY"></div>
+      <div><label>Minimum pay <span class="hint">(USD per year; hourly rates count as × 2,080)</span></label><input id="ma_salary" type="number" min="0" step="1000" placeholder="from your profile if blank"></div>
+      <div><label>Work authorization</label><select id="ma_auth"><option value="citizen">US citizen</option><option value="gc">Green card / permanent resident</option><option value="ead">Authorized, no sponsorship needed</option><option value="sponsor">I need visa sponsorship</option></select></div>
+      <div><label>Only these companies <span class="hint">(optional)</span></label><input id="ma_coIn" placeholder="leave blank for any"></div>
+      <div><label>Never these companies</label><input id="ma_coOut" placeholder="e.g. current employer, past rejections"></div>
+      <div><label>Sort by</label><select id="ma_sort"><option value="match">Best match</option><option value="pay">Highest pay</option><option value="new">Newest</option><option value="oh">OptimHire match %</option></select></div>
+      <div><label>Show matches from <span class="hint">(match score, 0–100)</span></label><input id="ma_min" type="range" min="0" max="95" step="5" value="60"><span class="muted" id="ma_minLbl"></span></div>
+    </div>
+    <h3 style="margin-top:14px">Job sites</h3>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="ma_siteAll"> Select all</label>
+    <div id="ma_sites" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px 14px;margin-top:6px"></div>
+  </div>
+
+  <div class="card">
+    <h3>Step 2 · Bring in openings</h3>
+    <p class="muted">Use any mix of these. Every opening lands in your saved jobs, so Job fit, Tailor and the Top 10 packet see it too.</p>
+    <h3 style="margin-top:10px">A. Search each site with your criteria</h3>
+    <div class="row" id="ma_searchLinks"></div>
+    <h3 style="margin-top:14px">B. Paste an OptimHire results list</h3>
+    <p class="muted">On OptimHire's Search Jobs page, select the results list (title down to the last card), copy, and paste it here. Rose reads the title, company, site, location and OptimHire's match %. Open a job later to add its description for a sharper score.</p>
+    <textarea id="ma_ohPaste" style="min-height:90px" placeholder="Technology PMO Lead ServiceNo…&#10;Radiantze&#10;Apply on Dice • New York, New York&#10;80% match"></textarea>
+    <div class="row" style="margin-top:8px"><button class="btn" id="ma_ohImport" type="button">Import OptimHire list</button><span class="muted" id="ma_ohMsg"></span></div>
+    <h3 style="margin-top:14px">C. Send any job page here with one click</h3>
+    <p class="muted">Drag this button to your bookmarks bar. On any job posting (Indeed, Dice, LinkedIn, Workday, Greenhouse, an employer site…) click it, and the posting opens here as a saved job with its full description. Highlight the description first if a page doesn't send it.</p>
+    <div class="row"><a class="btn ghost" id="ma_bmSend" href="#">📥 Send to Job Coach</a></div>
+    <h3 style="margin-top:14px">D. Ask a free AI to search for you</h3>
+    <div class="row"><button class="btn ghost small" id="ma_copyFind" type="button">📋 Copy search prompt</button><span class="muted">Paste it into Microsoft 365 Copilot (or any free assistant with web search), then import its JSON reply in <a href="#" onclick="showTab('top10');return false">Top 10 · Step 1</a>.</span></div>
+  </div>
+
+  <div class="card">
+    <h3>Step 3 · Your curated matches</h3>
+    <div id="ma_list"></div>
+  </div>
+
+  <div class="card">
+    <h3>Step 4 · Apply with Power Automate Desktop</h3>
+    <p class="muted">These answers fill the application forms. They stay on this device and only go into the file you download.</p>
+    <div class="grid2">
+      <div><label>First name</label><input id="ma_ap_first"></div>
+      <div><label>Last name</label><input id="ma_ap_last"></div>
+      <div><label>LinkedIn URL</label><input id="ma_ap_linkedin" type="url"></div>
+      <div><label>Website / portfolio <span class="hint">(optional)</span></label><input id="ma_ap_website" type="url"></div>
+      <div><label>City</label><input id="ma_ap_city"></div>
+      <div><label>State</label><input id="ma_ap_state" placeholder="NY"></div>
+      <div><label>ZIP</label><input id="ma_ap_zip"></div>
+      <div><label>Current or last title</label><input id="ma_ap_curTitle"></div>
+      <div><label>Current or last employer</label><input id="ma_ap_curCompany"></div>
+      <div><label>Desired pay <span class="hint">(what to type when asked)</span></label><input id="ma_ap_salary" placeholder="e.g. 150000 or Negotiable"></div>
+      <div><label>Notice period / start date</label><input id="ma_ap_notice" placeholder="e.g. 2 weeks"></div>
+      <div><label>Folder for tailored résumés <span class="hint">(on your PC)</span></label><input id="ma_ap_folder" placeholder="C:\Users\you\Documents\JobCoach\Apply"></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="ma_dlQueue" type="button">⬇️ Download apply queue for Power Automate</button>
+      <a class="btn ghost" id="ma_dlFlow" href="pad/apply-assistant-flow.txt" download>⬇️ Download the flow</a>
+      <a class="btn ghost" href="https://github.com/scaruana33-code/mock-interviews2/blob/main/coach/pad/README.md" target="_blank" rel="noopener">How to set it up</a>
+    </div>
+    <p class="muted" id="ma_qMsg"></p>
+    <h3 style="margin-top:14px">No Power Automate? Fill forms from your bookmarks bar</h3>
+    <p class="muted">Drag this to your bookmarks bar, open an application form, and click it. It fills the fields it recognizes and outlines them in green. It never clicks Submit, and it can't attach files (browsers don't allow that), so attach your résumé yourself.</p>
+    <div class="row"><a class="btn ghost" id="ma_bmFill" href="#">✍️ Fill application (Job Coach)</a><span class="muted">Re-drag it after you change your answers above.</span></div>
+    <h3 style="margin-top:14px">After a run</h3>
+    <p class="muted">The flow writes <code>apply-results.csv</code> in your résumé folder. Load it here to move submitted jobs to Applied in tab 4.</p>
+    <div class="row"><label class="btn ghost small" style="margin:0">📂 Load apply-results.csv<input type="file" id="ma_results" accept=".csv,text/csv" style="display:none"></label><span class="muted" id="ma_resMsg"></span></div>
+    <div class="note" style="margin-top:10px"><b>Play fair with the job sites.</b> LinkedIn's and Indeed's terms don't allow bots on their own apply flows, so the flow skips LinkedIn Easy Apply and Indeed Apply by default and just opens the posting for you. Employer career sites (Workday, Greenhouse, Lever, iCIMS…) are where autofill helps most. You review every page and click Submit yourself.</div>
   </div>
 </section>
 
@@ -1053,6 +1135,282 @@ $("#k_dlCsv").onclick=()=>{
 };
 document.addEventListener("change",e=>{ const id=e.target.dataset&&e.target.dataset.kskip; if(id){ const j=S.jobs.find(x=>x.id===id); if(j){ j.kSkip=e.target.checked; save(); renderTop10(); } } });
 
+/* ================= MATCH & APPLY ================= */
+const MA_SITES=[
+  ["employer","All Employer Website Jobs",null,(q,l)=>"https://www.google.com/search?q="+encodeURIComponent(q+" "+l+" (site:boards.greenhouse.io OR site:jobs.lever.co OR site:myworkdayjobs.com OR site:icims.com OR careers)")],
+  ["dice","Dice",/dice\.com/,(q,l)=>"https://www.dice.com/jobs?q="+encodeURIComponent(q)+"&location="+encodeURIComponent(l)],
+  ["ziprecruiter","ZipRecruiter",/ziprecruiter\./,(q,l)=>"https://www.ziprecruiter.com/jobs-search?search="+encodeURIComponent(q)+"&location="+encodeURIComponent(l)],
+  ["workday","Workday",/myworkdayjobs\.com|workday\.com|myworkdaysite\.com/,(q,l)=>"https://www.google.com/search?q="+encodeURIComponent(q+" "+l+" site:myworkdayjobs.com")],
+  ["adzuna","Adzuna",/adzuna\./,(q,l)=>"https://www.adzuna.com/search?q="+encodeURIComponent(q)+"&w="+encodeURIComponent(l)],
+  ["indeed","Indeed",/indeed\./,(q,l)=>"https://www.indeed.com/jobs?q="+encodeURIComponent(q)+"&l="+encodeURIComponent(l)],
+  ["glassdoor","Glassdoor",/glassdoor\./,(q,l)=>"https://www.glassdoor.com/Job/jobs.htm?sc.keyword="+encodeURIComponent(q)+"&locKeyword="+encodeURIComponent(l)],
+  ["monster","Monster",/monster\./,(q,l)=>"https://www.monster.com/jobs/search?q="+encodeURIComponent(q)+"&where="+encodeURIComponent(l)],
+  ["careerbuilder","CareerBuilder",/careerbuilder\./,(q,l)=>"https://www.careerbuilder.com/jobs?keywords="+encodeURIComponent(q)+"&location="+encodeURIComponent(l)],
+  ["reed","Reed",/reed\.co\.uk/,(q,l)=>"https://www.reed.co.uk/jobs?keywords="+encodeURIComponent(q)+"&location="+encodeURIComponent(l)],
+  ["totaljobs","Totaljobs",/totaljobs\./,(q,l)=>"https://www.google.com/search?q="+encodeURIComponent(q+" "+l+" site:totaljobs.com")],
+  ["cvlibrary","CV-Library",/cv-library\./,(q,l)=>"https://www.google.com/search?q="+encodeURIComponent(q+" "+l+" site:cv-library.co.uk")],
+  ["flexjobs","FlexJobs",/flexjobs\./,(q,l)=>"https://www.flexjobs.com/search?search="+encodeURIComponent(q)+"&location="+encodeURIComponent(l)],
+  ["wwr","We Work Remotely",/weworkremotely\./,(q)=>"https://weworkremotely.com/remote-jobs/search?term="+encodeURIComponent(q)],
+  ["builtin","Built In",/builtin\./,(q)=>"https://builtin.com/jobs?search="+encodeURIComponent(q)],
+  ["simplyhired","SimplyHired",/simplyhired\./,(q,l)=>"https://www.simplyhired.com/search?q="+encodeURIComponent(q)+"&l="+encodeURIComponent(l)],
+  ["talent","Talent.com",/talent\.com/,(q,l)=>"https://www.talent.com/jobs?k="+encodeURIComponent(q)+"&l="+encodeURIComponent(l)],
+  ["jobrapido","Jobrapido",/jobrapido\./,(q,l)=>"https://us.jobrapido.com/?w="+encodeURIComponent(q)+"&l="+encodeURIComponent(l)],
+  ["jora","Jora",/jora\./,(q,l)=>"https://us.jora.com/j?q="+encodeURIComponent(q)+"&l="+encodeURIComponent(l)],
+  ["careerjet","Careerjet",/careerjet\./,(q,l)=>"https://www.careerjet.com/search/jobs?s="+encodeURIComponent(q)+"&l="+encodeURIComponent(l)],
+  ["linkedin","Linkedin",/linkedin\./,(q,l)=>"https://www.linkedin.com/jobs/search/?keywords="+encodeURIComponent(q)+"&location="+encodeURIComponent(l)]
+];
+const MA_TYPES=[["ft","Full-time"],["contract","Contract"],["c2h","Contract to hire"],["pt","Part-time"]];
+const MA_MODELS=[["remote","Remote"],["hybrid","Hybrid"],["onsite","On-site"]];
+const MA_NOFILL=/(^|\.)linkedin\.com$|(^|\.)indeed\.com$/;
+function maC(){
+  S.ma=S.ma||{}; const P=S.profile||{};
+  if(!S.ma.c) S.ma.c={roles:P.targetRole||"",skills:P.skills||"",categories:"",industry:P.industry||"",types:[],models:P.mobility==="remote"?["remote"]:[],level:"",location:P.location||"",salary:"",auth:"citizen",coIn:"",coOut:"",sort:"match",min:60,sites:MA_SITES.map(s=>s[0])};
+  if(!S.ma.ap){ const n=String(P.fullName||"").trim().split(/\s+/); S.ma.ap={first:n[0]||"",last:n.length>1?n[n.length-1]:"",linkedin:"",website:"",city:String(P.location||"").split(",")[0].trim(),state:(String(P.location||"").split(",")[1]||"").trim(),zip:"",curTitle:"",curCompany:"",salary:P.salaryMin||"",notice:"2 weeks",folder:"C:\\Users\\"+(n[0]||"you")+"\\Documents\\JobCoach\\Apply"}; }
+  return S.ma.c;
+}
+const maList=s=>String(s||"").split(/[,\n;]+/).map(x=>x.trim()).filter(Boolean);
+function maHost(u){ try{ return new URL(u).hostname.replace(/^www\./,""); }catch(e){ return ""; } }
+function maSiteOf(j){
+  const h=maHost(j.applyUrl||j.url)+" "+String(j.source||"").toLowerCase()+" "+String(j.ohSite||"").toLowerCase();
+  const hit=MA_SITES.find(s=>s[2]&&(s[2].test(h)||h.includes(s[1].toLowerCase())));
+  return hit?hit[0]:"employer";
+}
+function maModel(j){ const t=(j.title+" "+(j.location||"")+" "+String(j.jd||"").slice(0,600)).toLowerCase(); return /hybrid/.test(t)?"hybrid":/remote|telecommute|work from home|wfh/.test(t)?"remote":/on-?site|in[- ]office/.test(t)?"onsite":""; }
+function maTypes(j){ const t=(j.title+" "+(j.jobType||"")+" "+String(j.jd||"")).toLowerCase(), o=[];
+  if(/contract[- ]to[- ]hire|\bc2h\b|temp[- ]to[- ]perm/.test(t)) o.push("c2h");
+  if(/\bcontract(or)?\b|\bc2c\b|\b1099\b|\btemporary\b|\bw2\b/.test(t)) o.push("contract");
+  if(/full[- ]?time|permanent|\bfte\b/.test(t)) o.push("ft");
+  if(/part[- ]?time/.test(t)) o.push("pt");
+  return o; }
+function maAnnual(s){ s=String(s||""); const v=nums(s.replace(/\$/g,"")).concat((s.replace(/,/g,"").match(/\$?\s?\d{2,3}(\.\d+)?(?=\s*(-|–|to)?\s*\$?\s*\d*\s*(\/\s*h|per hour|an hour|hourly|usd\/hour|\/hr))/gi)||[]).map(x=>parseFloat(x.replace(/[^\d.]/g,"")))); if(!v.length){ const m=s.match(/\d{2,3}(\.\d+)?/g); if(m&&/h(ou)?r/i.test(s)) v.push(...m.map(parseFloat)); }
+  if(!v.length) return null; const mx=Math.max(...v); return mx<500?mx*2080:mx; }
+function maLevel(t){ t=String(t||"").toLowerCase(); return /\b(director|vp|vice president|head of|chief)\b/.test(t)?"director":/\b(lead|manager|principal|architect)\b/.test(t)?"lead":/\b(senior|sr\.?)\b/.test(t)?"senior":/\b(junior|jr\.?|entry|intern|associate)\b/.test(t)?"entry":"mid"; }
+const MA_LV=["entry","mid","senior","lead","director"];
+function maRole(title,roles){ const tl=" "+String(title).toLowerCase().replace(/[^a-z0-9+#]+/g," ")+" "; let best=0;
+  roles.forEach(r=>{ const rl=r.toLowerCase().replace(/[^a-z0-9+#]+/g," ").trim(); if(!rl) return; if(tl.includes(" "+rl+" ")){ best=1; return; }
+    const w=rl.split(" ").filter(x=>x.length>2&&!STOP.has(x)); if(!w.length) return; const h=w.filter(x=>tl.includes(" "+x+" ")||tl.includes(" "+stem(x))).length/w.length; if(h>best) best=h; });
+  return roles.length?best:null; }
+function maMatch(j,C){
+  const txt=(j.title+" "+(j.jd||"")+" "+(j.location||"")).toLowerCase(), blocks=[], why=[], comp=[];
+  const site=maSiteOf(j), siteL=(MA_SITES.find(s=>s[0]===site)||[])[1];
+  if(C.sites.length&&!C.sites.includes(site)) blocks.push("Site not selected ("+siteL+")");
+  const coIn=maList(C.coIn).map(x=>x.toLowerCase()), coOut=maList(C.coOut).map(x=>x.toLowerCase()), co=String(j.company||"").toLowerCase();
+  if(coOut.some(x=>co.includes(x))) blocks.push("Company on your never list");
+  if(coIn.length&&!coIn.some(x=>co.includes(x))) blocks.push("Not on your company list");
+  const model=maModel(j); if(model&&C.models.length&&!C.models.includes(model)) blocks.push("Work model is "+model);
+  if(C.location&&!C.models.every(m=>m==="remote")&&model!=="remote"&&j.location){ const cl=C.location.toLowerCase().split(",")[0].trim(); if(cl&&!String(j.location).toLowerCase().includes(cl)&&!sameState(j.location,C.location)) why.push(["miss","Outside "+C.location.split(",")[0]]); }
+  const minPay=+C.salary||+(S.profile||{}).salaryMin||0, pay=maAnnual(j.salary);
+  if(minPay&&pay&&pay<minPay) blocks.push("Pay about $"+Math.round(pay/1000)+"k, below your $"+Math.round(minPay/1000)+"k");
+  else if(pay) why.push(["hit","≈ $"+Math.round(pay/1000)+"k/yr"]);
+  const jd=String(j.jd||"").toLowerCase();
+  if(C.auth==="sponsor"&&/no (visa )?sponsorship|not (be )?(able|eligible) to sponsor|unable to sponsor|without (the need for )?(visa )?sponsorship|will not sponsor|us citizens? only|green card holders? only/.test(jd)) blocks.push("No visa sponsorship");
+  if(C.auth!=="citizen"&&/(us|u\.s\.) citizen(ship)? (is )?required|must be a (us|u\.s\.) citizen|active (secret|ts|top secret)?\s*clearance|clearance (is )?required/.test(jd)) blocks.push("US citizenship or clearance required");
+  const role=maRole(j.title,maList(C.roles)); if(role!=null){ comp.push([role,.25]); why.push([role>=.75?"hit":"miss",role>=.75?"Role matches":"Role is a partial match"]); }
+  const sk=maList(C.skills); if(sk.length&&jd.length>80){ const h=sk.filter(s=>hasTerm(txt,s.toLowerCase())); comp.push([h.length/sk.length,.25]); if(h.length) why.push(["hit",h.slice(0,4).join(", ")]); const m=sk.filter(s=>!h.includes(s)); if(m.length&&m.length<=3) why.push(["miss","No "+m.join(", ")]); }
+  if(jd.length>200){ const f=fitCard(j).fit/100; comp.push([f,.2]); }
+  if(j.ohMatch!=null){ comp.push([j.ohMatch/100,.15]); why.push(["hit","OptimHire "+j.ohMatch+"%"]); }
+  const ty=maTypes(j); if(C.types.length){ const ok=ty.length?(ty.some(t=>C.types.includes(t))?1:0):.6; comp.push([ok,.05]); if(ty.length&&!ok) why.push(["miss",MA_TYPES.filter(t=>ty.includes(t[0])).map(t=>t[1]).join("/")]); }
+  if(C.level){ const d=Math.abs(MA_LV.indexOf(maLevel(j.title))-MA_LV.indexOf(C.level)); comp.push([d===0?1:d===1?.6:.2,.05]); }
+  const ind=maList(C.industry).concat(maList(C.categories)); if(ind.length&&jd.length>80){ const h=ind.filter(s=>hasTerm(txt,s.toLowerCase())); comp.push([h.length?1:.4,.05]); if(h.length) why.push(["hit",h[0]]); }
+  const tw=comp.reduce((a,c)=>a+c[1],0), score=tw?Math.round(100*comp.reduce((a,c)=>a+c[0]*c[1],0)/tw):50;
+  if(jd.length<200) why.push(["miss","No description yet"]);
+  return {score,blocks,why,site,siteL,pay,model};
+}
+function maCurate(){
+  const C=maC(), rows=S.jobs.filter(j=>j.stage==="saved"&&j.verify!=="closed").map(j=>Object.assign({j},maMatch(j,C)));
+  const ok=rows.filter(r=>!r.blocks.length&&r.score>=C.min), low=rows.filter(r=>!r.blocks.length&&r.score<C.min), out=rows.filter(r=>r.blocks.length);
+  const by={match:(a,b)=>b.score-a.score,pay:(a,b)=>(b.pay||0)-(a.pay||0)||b.score-a.score,new:(a,b)=>String(b.j.posted||b.j.createdAt||"").localeCompare(String(a.j.posted||a.j.createdAt||"")),oh:(a,b)=>(b.j.ohMatch||0)-(a.j.ohMatch||0)||b.score-a.score}[C.sort]||((a,b)=>b.score-a.score);
+  ok.sort(by); return {ok,low,out};
+}
+function maSearchQ(){ const C=maC(), r=maList(C.roles); return {q:r.length?r[0]:((S.profile||{}).targetRole||""),l:C.models.length===1&&C.models[0]==="remote"?"Remote":C.location}; }
+function renderMatch(){
+  if(!$("#ma_list")) return;
+  const C=maC(), AP=S.ma.ap;
+  const sv=(id,v)=>{ const el=$("#"+id); if(el&&document.activeElement!==el) el.value=v==null?"":v; };
+  ["roles","skills","categories","industry","level","location","salary","auth","coIn","coOut","sort","min"].forEach(k=>sv("ma_"+k,C[k]));
+  $("#ma_minLbl").textContent=" "+C.min+" and up";
+  Object.keys(AP).forEach(k=>sv("ma_ap_"+k,AP[k]));
+  const chk=(box,list,key)=>{ $(box).innerHTML=list.map(([k,l])=>'<label style="display:inline-flex;gap:5px;align-items:center;font-weight:400;margin:0 12px 0 0"><input type="checkbox" data-ma'+key+'="'+k+'"'+(C[key].includes(k)?' checked':'')+'> '+esc(l)+'</label>').join(""); };
+  chk("#ma_types",MA_TYPES,"types"); chk("#ma_models",MA_MODELS,"models");
+  $("#ma_sites").innerHTML=MA_SITES.map(s=>'<label style="display:flex;gap:6px;align-items:center;font-weight:400;margin:0"><input type="checkbox" data-masites="'+s[0]+'"'+(C.sites.includes(s[0])?' checked':'')+'> '+esc(s[1])+'</label>').join("");
+  $("#ma_siteAll").checked=C.sites.length===MA_SITES.length;
+  const {q,l}=maSearchQ();
+  $("#ma_searchLinks").innerHTML=(q?'<a class="btn small" target="_blank" rel="noopener" href="https://optimhire.com/d/search-jobs">OptimHire</a>'+MA_SITES.filter(s=>C.sites.includes(s[0])).map(s=>'<a class="btn ghost small" target="_blank" rel="noopener" href="'+esc(s[3](q,l))+'">'+esc(s[1])+'</a>').join(""):'<span class="muted">Add at least one job role in Step 1 to build search links.</span>');
+  const app=location.href.split("#")[0];
+  $("#ma_bmSend").href="javascript:"+encodeURIComponent("("+maSendSrc.toString()+")("+JSON.stringify(app)+")");
+  $("#ma_bmFill").href="javascript:"+encodeURIComponent("(function(){var r=("+maFill.toString()+")("+JSON.stringify(maFillData(null))+");})()");
+  const cur=maCurate();
+  const row=(r,i,dim)=>{ const j=r.j;
+    return '<tr'+(dim?' style="opacity:.6"':'')+'><td>'+(i==null?'–':i+1)+'</td><td><b>'+esc(j.title)+'</b><br><span class="muted">'+esc(j.company)+(j.location?' · '+esc(j.location):'')+' · '+esc(r.siteL)+'</span>'+
+      '<div class="chips" style="margin-top:4px">'+r.why.map(([c,t])=>'<span class="'+c+'">'+(c==="hit"?"✓ ":"• ")+esc(t)+'</span>').join("")+(r.blocks.length?r.blocks.map(b=>'<span class="miss">✗ '+esc(b)+'</span>').join(""):"")+'</div></td>'+
+      '<td><b>'+r.score+'</b></td><td><label class="muted" style="font-weight:400;display:flex;gap:4px;align-items:center;margin:0"><input type="checkbox" data-maq="'+j.id+'"'+(j.maQ?' checked':'')+(r.blocks.length?' disabled':'')+'> queue</label></td>'+
+      '<td style="white-space:nowrap">'+(j.url?'<a class="btn ghost small" target="_blank" rel="noopener" href="'+esc(j.url)+'">Open</a> ':'')+'<button class="btn ghost small" type="button" data-maact="tailor" data-id="'+j.id+'">✂️</button> <button class="btn ghost small" type="button" data-maact="edit" data-id="'+j.id+'" title="Edit or add the description">✏️</button></td></tr>'; };
+  const head='<div class="tablewrap"><table><tr><th>#</th><th>Opening</th><th>Match</th><th>Apply</th><th></th></tr>';
+  const nq=S.jobs.filter(j=>j.maQ&&j.stage==="saved").length;
+  let h=cur.ok.length?'<p class="muted">'+cur.ok.length+' match'+(cur.ok.length===1?'':'es')+' at '+C.min+'+ · <b>'+nq+' queued</b> · <a href="#" data-maact="qtop">Queue the top 10</a> · <a href="#" data-maact="qnone">Clear the queue</a></p>'+head+cur.ok.map((r,i)=>row(r,i)).join("")+'</table></div>':'<p class="empty">No saved openings match yet. Bring some in with Step 2, or lower the match score.</p>';
+  if(cur.low.length) h+='<details style="margin-top:10px"><summary class="muted" style="cursor:pointer">Below '+C.min+' ('+cur.low.length+')</summary>'+head+cur.low.map(r=>row(r,null,true)).join("")+'</table></div></details>';
+  if(cur.out.length) h+='<details style="margin-top:10px"><summary class="muted" style="cursor:pointer">Filtered out by your criteria ('+cur.out.length+')</summary>'+head+cur.out.map(r=>row(r,null,true)).join("")+'</table></div></details>';
+  $("#ma_list").innerHTML=h;
+}
+function maSave(){ save(); renderMatch(); }
+["roles","skills","categories","industry","location","coIn","coOut"].forEach(k=>$("#ma_"+k).addEventListener("change",e=>{ maC()[k]=e.target.value; maSave(); }));
+["level","auth","sort"].forEach(k=>$("#ma_"+k).addEventListener("change",e=>{ maC()[k]=e.target.value; maSave(); }));
+$("#ma_salary").addEventListener("change",e=>{ maC().salary=e.target.value; maSave(); });
+$("#ma_min").addEventListener("input",e=>{ maC().min=+e.target.value; maSave(); });
+["first","last","linkedin","website","city","state","zip","curTitle","curCompany","salary","notice","folder"].forEach(k=>$("#ma_ap_"+k).addEventListener("change",e=>{ maC(); S.ma.ap[k]=e.target.value.trim(); maSave(); }));
+$("#ma_siteAll").addEventListener("change",e=>{ maC().sites=e.target.checked?MA_SITES.map(s=>s[0]):[]; maSave(); });
+document.addEventListener("change",e=>{ const d=e.target.dataset||{};
+  for(const key of ["types","models","sites"]) if(d["ma"+key]){ const C=maC(), v=d["ma"+key]; C[key]=e.target.checked?[...new Set(C[key].concat(v))]:C[key].filter(x=>x!==v); maSave(); return; }
+  if(d.maq){ const j=S.jobs.find(x=>x.id===d.maq); if(j){ j.maQ=e.target.checked; maSave(); } }
+});
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-maact]"); if(!b) return; e.preventDefault();
+  const a=b.dataset.maact, j=S.jobs.find(x=>x.id===b.dataset.id);
+  if(a==="tailor"&&j){ showTab("tailor"); $("#t_job").value=j.id; $("#t_job").onchange({target:$("#t_job")}); window.scrollTo(0,0); }
+  else if(a==="edit"&&j){ showTab("jobs"); editJob(j.id); }
+  else if(a==="qtop"){ maCurate().ok.slice(0,10).forEach(r=>r.j.maQ=true); maSave(); }
+  else if(a==="qnone"){ S.jobs.forEach(j=>j.maQ=false); maSave(); }
+});
+$("#ma_copyFind").onclick=()=>{
+  const C=maC(), sites=MA_SITES.filter(s=>C.sites.includes(s[0])).map(s=>s[1]).join(", ");
+  const extra="\n\nEXTRA CRITERIA\n- Job sites to search: "+sites+"\n- Job types: "+(C.types.map(t=>(MA_TYPES.find(x=>x[0]===t)||[])[1]).join(", ")||"any")+"\n- Work model: "+(C.models.join(", ")||"any")+"\n- Experience level: "+(C.level||"any")+"\n- Minimum pay: "+(C.salary||(S.profile||{}).salaryMin||"not set")+" USD/yr\n- Skills to match: "+(C.skills||"see résumé")+"\n- Industries / categories: "+([C.industry,C.categories].filter(Boolean).join(", ")||"any")+"\n- Work authorization: "+$("#ma_auth").selectedOptions[0].textContent+"\n- Never these companies: "+(C.coOut||"none")+(C.coIn?"\n- Only these companies: "+C.coIn:"");
+  $("#k_titles").value=C.roles; $("#k_where").value=[C.location,C.models.join("/")].filter(Boolean).join(", ");
+  copy(findPrompt().replace("\n\nALREADY APPLIED",extra+"\n\nALREADY APPLIED"),$("#ma_copyFind"));
+};
+function maAddJob(o,extra){
+  if(!o||!o.title) return null;
+  const key=(String(o.company||"")+"|"+o.title).toLowerCase();
+  let j=(o.url&&S.jobs.find(x=>x.url&&x.url===o.url))||S.jobs.find(x=>(x.company+"|"+x.title).toLowerCase()===key);
+  const f={company:String(o.company||"(company?)").trim(),title:String(o.title).trim(),location:String(o.location||""),salary:String(o.salary||""),source:String(o.source||maHost(o.url)||""),url:String(o.url||""),jd:String(o.jd||"")};
+  Object.assign(f,extra||{});
+  if(j){ Object.keys(f).forEach(k=>{ if(f[k]!==""&&f[k]!=null&&!(k==="jd"&&String(j.jd||"").length>f.jd.length)) j[k]=f[k]; }); return {j,isNew:false}; }
+  j=Object.assign({id:uid(),stage:"saved",history:[{stage:"saved",at:new Date().toISOString()}],debriefs:[],studioCompanyId:"",culture:3,trajectory:3,referral:false,createdAt:new Date().toISOString()},f);
+  S.jobs.push(j); return {j,isNew:true};
+}
+function maParseOptimHire(raw){
+  const noise=/^(skip|skip job|apply now|•|·|\d+ jobs? found|most relevant|list view.*|see .*|apply to multiple jobs.*|how it works|not seeing the.*|<|>|\d{1,3}|\.\.\.|…|[A-Z]|new|easy apply|premium)$/i;
+  const L=String(raw).split(/\r?\n/).map(s=>s.replace(/\s+/g," ").trim()).filter(Boolean), out=[];
+  const isMatch=s=>/^\d{1,3}\s*%\s*match$/i.test(s);
+  L.forEach((s,i)=>{
+    const m=s.match(/^apply on\s*(.*)$/i); if(!m) return;
+    let site=m[1].split(/[•·]/)[0].trim(), k=i+1, rest=m[1].split(/[•·]/).slice(1).join(" ").trim();
+    if(!site&&L[k]&&!/^[•·]$/.test(L[k])){ site=L[k].split(/[•·]/)[0].trim(); rest=L[k].split(/[•·]/).slice(1).join(" ").trim(); k++; }
+    while(!rest&&L[k]&&/^[•·]$/.test(L[k])) k++;
+    if(!rest&&L[k]&&!noise.test(L[k])&&!isMatch(L[k])&&!/^apply on/i.test(L[k])) rest=L[k];
+    const before=[]; let p=i-1, oh=null;
+    while(p>=0&&before.length<2&&i-p<7){ const t=L[p]; if(/^apply on/i.test(t)) break; if(isMatch(t)){ if(oh==null) oh=parseInt(t,10); } else if(!noise.test(t)) before.unshift(t); p--; }
+    for(let q=i+1;q<Math.min(L.length,i+5)&&oh==null;q++){ if(/^apply on/i.test(L[q])) break; if(isMatch(L[q])) oh=parseInt(L[q],10); }
+    if(before.length<2) return;
+    out.push({title:before[0].replace(/\s*\d{1,3}\s*%\s*match$/i,""),company:before[1],location:rest.replace(/[•·].*$/,"").trim(),ohSite:site,ohMatch:oh});
+  });
+  return out;
+}
+$("#ma_ohImport").onclick=()=>{
+  const list=maParseOptimHire($("#ma_ohPaste").value); let a=0,u=0;
+  list.forEach(o=>{ const r=maAddJob({title:o.title,company:o.company,location:o.location,source:"OptimHire · "+o.ohSite},{ohSite:o.ohSite,ohMatch:o.ohMatch,url:""}); if(r) r.isNew?a++:u++; });
+  save(); $("#ma_ohMsg").textContent=list.length?"✓ "+a+" added, "+u+" updated. Titles OptimHire cut short stay short; add the description from each posting for a sharper match.":"Couldn't find any jobs in that text. Copy the results list, including the \"Apply on …\" lines.";
+  if(list.length) $("#ma_ohPaste").value=""; renderMatch();
+};
+/* Runs on a job posting page (bookmarklet). Self-contained: no app globals. */
+function maSendSrc(APP){
+  var o={url:location.href,title:"",company:"",location:"",salary:"",jd:"",posted:"",jobType:""};
+  var txt=function(h){ try{ return new DOMParser().parseFromString(String(h||""),"text/html").body.textContent||""; }catch(e){ return String(h||""); } };
+  try{ document.querySelectorAll('script[type="application/ld+json"]').forEach(function(s){ var d; try{ d=JSON.parse(s.textContent); }catch(e){ return; }
+    [].concat(d&&d["@graph"]?d["@graph"]:d).forEach(function(x){ if(!x||!/JobPosting/.test([].concat(x["@type"]).join(" "))) return;
+      o.title=x.title||o.title; var h=x.hiringOrganization; o.company=(h&&(h.name||(typeof h==="string"?h:"")))||o.company;
+      var Lc=[].concat(x.jobLocation||[])[0]; if(Lc&&Lc.address){ var a=Lc.address; o.location=[a.addressLocality,a.addressRegion].filter(Boolean).join(", "); }
+      if(/TELECOMMUTE/i.test(x.jobLocationType||"")) o.location=(o.location?o.location+" · ":"")+"Remote";
+      var b=x.baseSalary&&x.baseSalary.value; if(b) o.salary="$"+[b.minValue||b.value,b.maxValue].filter(Boolean).join("–")+(b.unitText?" per "+String(b.unitText).toLowerCase():"");
+      o.jd=txt(x.description); o.posted=String(x.datePosted||"").slice(0,10); o.jobType=[].concat(x.employmentType||[]).join(", "); }); }); }catch(e){}
+  var sel=String(window.getSelection()); if(sel.length>200) o.jd=sel;
+  if(!o.title){ var h1=document.querySelector("h1"); o.title=(h1&&h1.innerText)||document.title; }
+  if(!o.company){ var sn=document.querySelector('meta[property="og:site_name"]'); o.company=sn?sn.content:""; }
+  if(!o.jd){ var m=document.querySelector('[class*="description" i],[id*="description" i],main,article')||document.body; o.jd=m.innerText||""; }
+  o.jd=o.jd.replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim().slice(0,7000); o.title=o.title.trim().slice(0,160);
+  window.open(APP+"#ma_add="+encodeURIComponent(JSON.stringify(o)),"_blank");
+}
+/* Fills an application form. Self-contained: used by the bookmarklet and by Power Automate Desktop. Never submits. */
+function maFill(D){
+  var n=0, seen=[];
+  var vis=function(el){ var r=el.getBoundingClientRect(); return r.width>0&&r.height>0&&!el.disabled&&!el.readOnly; };
+  var mark=function(el){ el.style.outline="2px solid #16a34a"; el.style.outlineOffset="1px"; n++; seen.push(el); };
+  var setv=function(el,v){ var proto=el.tagName==="TEXTAREA"?HTMLTextAreaElement.prototype:el.tagName==="SELECT"?HTMLSelectElement.prototype:HTMLInputElement.prototype; var d=Object.getOwnPropertyDescriptor(proto,"value"); el.focus(); d.set.call(el,v); ["input","change","blur"].forEach(function(t){ el.dispatchEvent(new Event(t,{bubbles:true})); }); mark(el); };
+  var near=function(el){ var c=el.parentElement; for(var k=0;k<4&&c;k++,c=c.parentElement){ var t=(c.innerText||"").trim(); if(t&&t.length<200) return t; } return ""; };
+  var lab=function(el){ var t=[el.name,el.id,el.placeholder,el.getAttribute("aria-label"),el.getAttribute("autocomplete"),el.getAttribute("data-automation-id"),el.title];
+    if(el.id){ try{ var l=document.querySelector('label[for="'+CSS.escape(el.id)+'"]'); if(l) t.push(l.innerText); }catch(e){} }
+    var p=el.closest("label"); if(p) t.push(p.innerText);
+    var lb=el.getAttribute("aria-labelledby"); if(lb) lb.split(/\s+/).forEach(function(i){ var x=document.getElementById(i); if(x) t.push(x.innerText); });
+    var s=t.filter(Boolean).join(" "); if(s.replace(/\s/g,"").length<4) s+=" "+near(el); return s.toLowerCase(); };
+  var RULES=[[/first.?name|given.?name|\bfname\b|preferred name/,"first"],[/last.?name|family.?name|surname|\blname\b/,"last"],[/full.?name|legal name|\byour name\b|^\s*name\b/,"full"],[/e-?mail/,"email"],[/phone|mobile|\btel\b|cell/,"phone"],[/linkedin/,"linkedin"],[/github|portfolio|website|personal site|other url/,"website"],[/\bzip\b|postal/,"zip"],[/\bcity\b|\btown\b/,"city"],[/\bstate\b|province/,"state"],[/current.{0,12}(job )?title|job title|most recent title/,"curTitle"],[/current.{0,12}(company|employer)|employer name|most recent (company|employer)/,"curCompany"],[/salary|compensation|desired pay|pay expectation|expected pay|hourly rate|rate expectation/,"salary"],[/notice period|start date|available to start|earliest start|availability/,"notice"],[/years.{0,25}experience/,"years"],[/address|location/,"location"],[/cover.?letter|message to the hiring|additional information|why .{0,30}interested/,"cover"]];
+  document.querySelectorAll("input,textarea").forEach(function(el){
+    var ty=(el.type||"text").toLowerCase(); if(/hidden|file|checkbox|radio|submit|button|password|search|reset|image|range|color/.test(ty)||!vis(el)||String(el.value||"").trim()) return;
+    var L=lab(el); if(el.name==="name"&&!/first|last|company/.test(L)) L="full name "+L;
+    for(var i=0;i<RULES.length;i++){ if(RULES[i][0].test(L)){ var v=D[RULES[i][1]]; if(RULES[i][1]==="cover"&&el.tagName!=="TEXTAREA") v=""; if(v){ setv(el,String(v)); } return; } }
+  });
+  var yesNo=function(q){ if(/sponsor/.test(q)) return D.sponsor?"yes":"no"; if(/authori[sz]ed|legally (eligible|able|permitted)|right to work|eligible to work/.test(q)) return D.authorized?"yes":"no"; if(/18 years|at least 18/.test(q)) return "yes"; return null; };
+  document.querySelectorAll("select").forEach(function(el){ if(!vis(el)||el.selectedIndex>0) return; var L=lab(el), want=null, opts=[].slice.call(el.options);
+    var yn=yesNo(L); if(yn) want=function(o){ return new RegExp("^\\s*"+yn+"\\b","i").test(o.text); };
+    else if(/country/.test(L)) want=function(o){ return /^(united states|usa|us)\b/i.test(o.text.trim()); };
+    else if(/\bstate\b|province/.test(L)&&D.state) want=function(o){ return o.value.toUpperCase()===D.state.toUpperCase()||o.text.trim().toUpperCase()===D.state.toUpperCase()||(D.stateName&&o.text.trim().toLowerCase()===D.stateName.toLowerCase()); };
+    if(!want) return; var hit=opts.filter(want)[0]; if(hit){ setv(el,hit.value); } });
+  var groups={}; document.querySelectorAll('input[type="radio"]').forEach(function(r){ if(r.name&&vis(r)) (groups[r.name]=groups[r.name]||[]).push(r); });
+  Object.keys(groups).forEach(function(k){ var g=groups[k]; if(g.some(function(r){ return r.checked; })) return;
+    var fs=g[0].closest("fieldset"), q=((fs&&(fs.querySelector("legend")||fs).innerText)||near(g[0].parentElement||g[0])).toLowerCase(), yn=yesNo(q); if(!yn) return;
+    g.forEach(function(r){ var t=[r.value,r.getAttribute("aria-label")]; if(r.id){ try{ var l=document.querySelector('label[for="'+CSS.escape(r.id)+'"]'); if(l) t.push(l.innerText); }catch(e){} } var pl=r.closest("label"); if(pl) t.push(pl.innerText);
+      if(t.some(function(x){ return x&&new RegExp("^\\s*"+yn+"\\b","i").test(String(x).trim()); })){ r.click(); mark(r); } }); });
+  var box=document.getElementById("jc-fill-note")||document.createElement("div"); box.id="jc-fill-note";
+  box.style.cssText="position:fixed;z-index:2147483647;right:16px;bottom:16px;max-width:340px;background:#14532d;color:#fff;font:14px/1.4 system-ui,sans-serif;padding:12px 14px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.3)";
+  box.textContent="Job Coach filled "+n+" field"+(n===1?"":"s")+" (outlined in green). Check every answer, attach your résumé, then click Submit yourself. Click to close.";
+  box.onclick=function(){ box.remove(); }; document.body.appendChild(box);
+  return "filled "+n;
+}
+const MA_STATES={AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",CT:"Connecticut",DE:"Delaware",DC:"District of Columbia",FL:"Florida",GA:"Georgia",HI:"Hawaii",ID:"Idaho",IL:"Illinois",IN:"Indiana",IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",MA:"Massachusetts",MI:"Michigan",MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",NE:"Nebraska",NV:"Nevada",NH:"New Hampshire",NJ:"New Jersey",NM:"New Mexico",NY:"New York",NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",VT:"Vermont",VA:"Virginia",WA:"Washington",WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming"};
+function maFillData(cover){
+  maC(); const P=S.profile||{}, A=S.ma.ap, C=S.ma.c, st=String(A.state||"").trim();
+  return {first:A.first,last:A.last,full:[A.first,A.last].filter(Boolean).join(" ")||P.fullName||"",email:P.email||"",phone:P.phone||"",linkedin:A.linkedin,website:A.website,city:A.city,state:st,stateName:MA_STATES[st.toUpperCase()]||"",zip:A.zip,
+    location:[A.city,st].filter(Boolean).join(", "),curTitle:A.curTitle,curCompany:A.curCompany,salary:A.salary,notice:A.notice,years:P.experienceYears||"",cover:cover||"",authorized:C.auth!=="sponsor",sponsor:C.auth==="sponsor"};
+}
+function maResumeHtml(text,title){
+  const lines=String(text||"").split(/\r?\n/); let h="", inList=false, first=true;
+  const close=()=>{ if(inList){ h+="</ul>"; inList=false; } };
+  lines.forEach(l=>{ const t=l.trim(); if(!t){ close(); return; }
+    if(first){ h+='<h1>'+esc(t.replace(/^#+\s*/,""))+'</h1>'; first=false; return; }
+    if(isBullet(l)){ if(!inList){ h+="<ul>"; inList=true; } h+="<li>"+esc(t.replace(/^([-•*▪●]|\d+\.)\s+/,""))+"</li>"; return; }
+    close();
+    if(/^#{1,3}\s/.test(t)||(t.length<60&&t===t.toUpperCase()&&/[A-Z]/.test(t))||/^(professional summary|summary|core competencies|professional experience|experience|education|education & certifications|certifications|technical skills|skills|independent projects.*)$/i.test(t)) h+="<h2>"+esc(t.replace(/^#+\s*/,""))+"</h2>";
+    else h+="<p>"+esc(t.replace(/\*\*/g,""))+"</p>";
+  });
+  close();
+  return '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>'+esc(title)+'</title><style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.25}h1{font-size:16pt;margin:0 0 4pt;color:#1F3864}h2{font-size:12pt;color:#1F3864;border-bottom:1px solid #1F3864;margin:10pt 0 4pt}p{margin:0 0 3pt}ul{margin:0 0 4pt 18pt;padding:0}li{margin:0 0 2pt}</style></head><body>'+h+'</body></html>';
+}
+$("#ma_dlQueue").onclick=()=>{
+  maC(); const A=S.ma.ap, cur=maCurate(), order=cur.ok.concat(cur.low).map(r=>r.j), jobs=order.filter(j=>j.maQ).concat(S.jobs.filter(j=>j.maQ&&j.stage==="saved"&&!order.includes(j)));
+  if(!jobs.length){ $("#ma_qMsg").textContent="Your queue is empty. Tick \"queue\" on the matches you want in Step 3."; return; }
+  if(masterText().length<200){ $("#ma_qMsg").textContent="Add your master résumé in the ✂️ Tailor tab first, so each résumé can be tailored."; return; }
+  const safe=s=>String(s||"").replace(/[^A-Za-z0-9]+/g,"_").replace(/^_|_$/g,"").slice(0,32);
+  const items=jobs.map(j=>{ const it=packetItem(j,fitCard(j)), host=maHost(j.applyUrl||j.url);
+    const base=[safe(A.last||"Resume"),safe(A.first),safe(j.company),safe(j.title)].filter(Boolean).join("_");
+    const fill="function ExecuteScript() { return ("+maFill.toString()+")("+JSON.stringify(maFillData(it.cover))+"); }";
+    return {id:j.id,company:j.company,title:j.title,url:j.applyUrl||j.url||("https://www.google.com/search?q="+encodeURIComponent(j.title+" "+j.company+" job")),site:maSiteOf(j),autofill:!MA_NOFILL.test(host)&&!["linkedin","indeed"].includes(maSiteOf(j)),
+      fileBase:base,resumeHtml:maResumeHtml(it.resume,(A.first+" "+A.last+" résumé — "+j.title).trim()),coverText:it.cover,polished:!!j.aiResume,fillJs:fill}; });
+  const q={app:"Job Coach · Match & apply",version:1,generated:new Date().toISOString(),folder:A.folder||"",count:items.length,jobs:items};
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(q,null,1)],{type:"application/json"})); a.download="apply-queue.json"; a.click();
+  const np=items.filter(i=>!i.polished).length;
+  $("#ma_qMsg").textContent="✓ Saved apply-queue.json with "+items.length+" job"+(items.length>1?"s":"")+". Run the flow in Power Automate Desktop and pick this file."+(np?" "+np+" résumé"+(np>1?"s use":" uses")+" Rose's reordered draft; for AI-polished wording, use Top 10 · Step 3 first.":"");
+};
+$("#ma_results").onchange=e=>{ const f=e.target.files[0]; e.target.value=""; if(!f) return;
+  f.text().then(t=>{ let n=0, s=0;
+    t.split(/\r?\n/).forEach(line=>{ const [id,status]=line.split(",").map(x=>String(x||"").trim().replace(/^"|"$/g,"")); const j=S.jobs.find(x=>x.id===id); if(!j) return;
+      if(/^submitted$/i.test(status)){ j.maQ=false; if(j.stage==="saved"){ setStage(j,"applied"); n++; } }
+      else if(/^skipped$/i.test(status)) s++; });
+    save(); $("#ma_resMsg").textContent="✓ "+n+" moved to Applied"+(s?", "+s+" skipped (still queued)":"")+"."; renderAll(); });
+};
+(()=>{ const m=location.hash.match(/^#ma_add=(.+)$/); if(!m) return;
+  let o; try{ o=JSON.parse(decodeURIComponent(m[1])); }catch(e){ return; }
+  history.replaceState(null,"",location.pathname+location.search);
+  const r=maAddJob(o,{posted:String(o.posted||""),jobType:String(o.jobType||""),verify:/linkedin|indeed|dice|ziprecruiter|glassdoor|monster|simplyhired|talent\.com|careerbuilder|optimhire/.test(maHost(o.url))?"board":"live"});
+  if(r){ save(); lsSet("jobcoach_tab","match"); setTimeout(()=>{ const el=$("#ma_ohMsg"); if(el) el.textContent=(r.isNew?"✓ Added ":"✓ Updated ")+r.j.title+" at "+r.j.company+" from the bookmark."; },50); }
+})();
+
 /* ================= RENDER: APPLICATIONS ================= */
 function renderApps(){
   const apps=S.jobs.filter(j=>j.stage!=="saved");
@@ -1782,7 +2140,7 @@ function renderAll(){
   jobOptions($("#pr_job"),"Pick a saved job…");
   jobOptions($("#wx_job"),"Pick a saved job (optional)…");
   jobOptions($("#t_job"),"Paste a JD below, or pick a saved job…");
-  renderTop10();
+  renderTop10(); renderMatch();
   renderJobs(); renderApps(); renderStudio(); renderInsights(); renderAdmin();
 }
 loadProfile(); $("#r_text").value=S.resume.text||""; $("#t_master").value=S.master||S.resume.text||"";
@@ -2013,7 +2371,7 @@ function feedback(ans){
 }
 
 /* ---------- On-device brain ---------- */
-const TABS=[["profile",/profile|intake/],["resume",/r[eé]sum[eé]|cv\b/],["tailor",/tailor/],["jobs",/job fit|jobs?\b|fit/],["top10",/top ?10|top ten|packet/],["apps",/applications?|odds|pipeline/],["practice",/practice|weather|outfit/],["insights",/learning|insights?|loop/],["admin",/admin|workflow|approv/],["data",/data|export|backup/]];
+const TABS=[["profile",/profile|intake/],["resume",/r[eé]sum[eé]|cv\b/],["tailor",/tailor/],["jobs",/job fit|jobs?\b|fit/],["top10",/top ?10|top ten|packet/],["match",/match|apply|optimhire|curat/],["apps",/applications?|odds|pipeline/],["practice",/practice|weather|outfit/],["insights",/learning|insights?|loop/],["admin",/admin|workflow|approv/],["data",/data|export|backup/]];
 function local(t){
   const s=t.toLowerCase().trim(), P=S.profile||{};
   if(R.practice){

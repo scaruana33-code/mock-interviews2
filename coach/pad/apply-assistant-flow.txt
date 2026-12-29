@@ -1,0 +1,80 @@
+# Job Coach · Apply assistant for Power Automate Desktop (free with Windows 10/11)
+# Paste everything below this comment block into an empty desktop flow (Ctrl+V in the designer).
+# It never clicks Submit. You review each form and submit it yourself.
+# Make sure the résumé folder already exists.
+# Needs: Microsoft Edge with the Power Automate browser extension, and Microsoft Word (for .docx/.pdf résumés).
+Display.SelectFileDialog.SelectFile Title: $'''Pick apply-queue.json (downloaded from Job Coach > Match & apply)''' FileFilter: $'''*.json''' IsTopMost: True CheckIfFileExists: True SelectedFile=> QueueFile ButtonPressed=> PickPressed
+IF PickPressed <> $'''Open''' THEN
+    EXIT Code: 0
+END
+File.ReadTextFromFile.ReadText File: QueueFile Encoding: File.TextFileEncoding.UTF8 Content=> QueueText
+Variables.ConvertJsonToCustomObject Json: QueueText CustomObject=> Queue
+SET OutFolder TO Queue['folder']
+IF IsEmpty(OutFolder) THEN
+    Display.SelectFolderDialog.SelectFolder Description: $'''Where should the tailored résumés be saved?''' IsTopMost: True SelectedFolder=> OutFolder ButtonPressed=> FolderPressed
+END
+SET ResultsFile TO $'''%OutFolder%\\apply-results.csv'''
+LOOP FOREACH Job IN Queue['jobs']
+    # 1. Save the tailored résumé as .docx and .pdf
+    SET HtmlPath TO $'''%OutFolder%\\%Job['fileBase']%.html'''
+    SET DocxPath TO $'''%OutFolder%\\%Job['fileBase']%.docx'''
+    SET PdfPath TO $'''%OutFolder%\\%Job['fileBase']%.pdf'''
+    File.WriteText File: HtmlPath TextToWrite: Job['resumeHtml'] AppendNewLine: False IfFileExists: File.IfFileExists.Overwrite Encoding: File.FileEncoding.UTF8
+    File.WriteText File: $'''%OutFolder%\\%Job['fileBase']%_cover.txt''' TextToWrite: Job['coverText'] AppendNewLine: False IfFileExists: File.IfFileExists.Overwrite Encoding: File.FileEncoding.UTF8
+    Word.LaunchWord.LaunchAndOpen Path: HtmlPath Visible: False ReadOnly: False LoadAddInsAndMacros: False Instance=> WordInstance
+    Word.SaveWord.SaveAs Instance: WordInstance DocumentFormat: Word.WordFormat.FromExtension DocumentPath: DocxPath
+    Word.SaveWord.SaveAs Instance: WordInstance DocumentFormat: Word.WordFormat.FromExtension DocumentPath: PdfPath
+    Word.CloseWord.Close Instance: WordInstance
+    # 2. Open the posting
+    WebAutomation.LaunchEdge.LaunchEdge Url: Job['url'] WindowState: WebAutomation.BrowserWindowState.Maximized ClearCache: False ClearCookies: False WaitForPageToLoadTimeout: 60 Timeout: 60 BrowserInstance=> Browser
+    Clipboard.SetText Text: DocxPath
+    SET Status TO $'''skipped'''
+    IF Job['autofill'] = False THEN
+        Display.ShowMessageDialog.ShowMessage Title: $'''Job Coach · %Job['company']%''' Message: $'''%Job['title']% at %Job['company']%
+
+This site's terms don't allow automated form filling, so apply here by hand.
+Your tailored résumé is saved and its path is on your clipboard:
+%DocxPath%
+
+Yes = I submitted it.   No = skip this job.   Cancel = stop the run.''' Icon: Display.Icon.Information Buttons: Display.Buttons.YesNoCancel DefaultButton: Display.DefaultButton.Button2 IsTopMost: True ButtonPressed=> Pressed
+        IF Pressed = $'''Yes''' THEN
+            SET Status TO $'''submitted'''
+        ELSE IF Pressed = $'''Cancel''' THEN
+            SET Status TO $'''stopped'''
+        END
+    ELSE
+        SET KeepFilling TO True
+        LOOP WHILE (KeepFilling) = (True)
+            Display.ShowMessageDialog.ShowMessage Title: $'''Job Coach · %Job['company']%''' Message: $'''%Job['title']% at %Job['company']%
+
+Click Apply and sign in until you can see the application form.
+Yes = fill this page now.   No = I'm finished with this job.   Cancel = stop the run.''' Icon: Display.Icon.Question Buttons: Display.Buttons.YesNoCancel DefaultButton: Display.DefaultButton.Button1 IsTopMost: True ButtonPressed=> Pressed
+            IF Pressed = $'''Yes''' THEN
+                WebAutomation.ExecuteJavascript BrowserInstance: Browser Javascript: Job['fillJs'] Result=> FillResult
+                Clipboard.SetText Text: DocxPath
+                Display.ShowMessageDialog.ShowMessage Title: $'''Job Coach · review the form''' Message: $'''Job Coach %FillResult% fields (outlined in green).
+
+To attach your résumé: click the form's Upload / Attach button, press Ctrl+V in the file window (the path is on your clipboard), then Enter.
+Check every answer. For a multi-page form, go to the next page and click Yes again to fill it.
+Then click Submit on the site yourself.''' Icon: Display.Icon.Information Buttons: Display.Buttons.OK DefaultButton: Display.DefaultButton.Button1 IsTopMost: True ButtonPressed=> OkPressed
+            ELSE IF Pressed = $'''No''' THEN
+                Display.ShowMessageDialog.ShowMessage Title: $'''Job Coach''' Message: $'''Did you submit the application for %Job['title']% at %Job['company']%?''' Icon: Display.Icon.Question Buttons: Display.Buttons.YesNo DefaultButton: Display.DefaultButton.Button1 IsTopMost: True ButtonPressed=> DidSubmit
+                IF DidSubmit = $'''Yes''' THEN
+                    SET Status TO $'''submitted'''
+                END
+                SET KeepFilling TO False
+            ELSE
+                SET Status TO $'''stopped'''
+                SET KeepFilling TO False
+            END
+        END
+    END
+    DateTime.GetCurrentDateTime.Local DateTimeFormat: DateTime.DateTimeFormat.DateAndTime CurrentDateTime=> Now
+    IF Status <> $'''stopped''' THEN
+        File.WriteText File: ResultsFile TextToWrite: $'''%Job['id']%,%Status%,%Now%,%Job['company']% - %Job['title']%''' AppendNewLine: True IfFileExists: File.IfFileExists.Append Encoding: File.FileEncoding.UTF8
+    END
+    IF Status = $'''stopped''' THEN
+        EXIT LOOP
+    END
+END
+Display.ShowMessageDialog.ShowMessage Title: $'''Job Coach''' Message: $'''Run finished. Load %ResultsFile% in Job Coach > Match & apply > After a run, to move submitted jobs to Applied.''' Icon: Display.Icon.Information Buttons: Display.Buttons.OK DefaultButton: Display.DefaultButton.Button1 IsTopMost: True ButtonPressed=> DonePressed
